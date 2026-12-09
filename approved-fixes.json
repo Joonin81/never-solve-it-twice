@@ -1,0 +1,99 @@
+[
+  {
+    "id": "S01",
+    "summary": "Scheduled CSV still uses UTC after the workspace time zone changed. The manually exported CSV already uses the new local time.",
+    "required_facts": {
+      "scheduled_csv_wrong_timezone": true,
+      "manual_csv_correct_timezone": true,
+      "workspace_timezone_recently_changed": true
+    },
+    "resolution": "Resave the scheduled CSV export settings. Verify that the next scheduled CSV uses the updated workspace time zone."
+  },
+  {
+    "id": "S02",
+    "summary": "Slack ticket alerts reach the correct channel, but nobody is mentioned because the matching routing rule has no owner.",
+    "required_facts": {
+      "slack_alert_delivered": true,
+      "slack_assignee_mentioned": false,
+      "routing_rule_owner_empty": true
+    },
+    "resolution": "Assign an owner in the matching routing rule and verify that the next test alert mentions them."
+  },
+  {
+    "id": "S03",
+    "summary": "One inbound message triggers duplicate alerts because the current inbox rule and an obsolete rule both match.",
+    "required_facts": {
+      "same_message_duplicate_alerts": true,
+      "current_and_legacy_rules_both_match": true
+    },
+    "resolution": "Disable the obsolete rule and verify that a test message produces exactly one alert."
+  },
+  {
+    "id": "S04",
+    "summary": "A pending workspace invitation still says Editor after the intended role changed to Viewer. The recipient has never accepted the invite.",
+    "required_facts": {
+      "invitation_accepted": false,
+      "current_invitation_role": "editor",
+      "intended_invitation_role": "viewer"
+    },
+    "resolution": "Revoke the pending Editor invitation and send a new Viewer invitation."
+  },
+  {
+    "id": "S05",
+    "summary": "A wide report's last column is visible in the browser but is cropped in the portrait PDF export.",
+    "required_facts": {
+      "last_report_column_visible_in_browser": true,
+      "last_report_column_cropped_in_pdf": true,
+      "pdf_orientation": "portrait"
+    },
+    "resolution": "Change PDF export to landscape and verify that the last column is visible."
+  },
+  {
+    "id": "S06",
+    "summary": "Archived items appear on the dashboard because the saved view includes the Archived status.",
+    "required_facts": {
+      "archived_items_visible_in_dashboard": true,
+      "dashboard_view_includes_archived": true,
+      "underlying_project_statuses_correct": true
+    },
+    "resolution": "Exclude Archived from the saved dashboard view and verify that active items remain visible."
+  },
+  {
+    "id": "S07",
+    "summary": "The weekly digest is in the wrong language because the notification language preference matches the unwanted language.",
+    "required_facts": {
+      "weekly_digest_language_wrong": true,
+      "notification_language_matches_wrong_digest": true
+    },
+    "resolution": "Update the notification language and verify the language of the next digest."
+  },
+  {
+    "id": "S08",
+    "summary": "The team moved regions, but the workspace holiday calendar still uses the previous region.",
+    "required_facts": {
+      "team_region_recently_changed": true,
+      "workspace_holiday_calendar_uses_previous_region": true
+    },
+    "resolution": "Select the correct holiday calendar for the new region and verify the upcoming holidays."
+  },
+  {
+    "id": "S09",
+    "summary": "CSV import reads the expected number of columns but cannot map a header with trailing whitespace.",
+    "required_facts": {
+      "csv_preview_column_count_correct": true,
+      "csv_header_mapping_failed": true,
+      "unmapped_header_has_trailing_whitespace": true
+    },
+    "resolution": "Trim the trailing whitespace from the unmapped header and retry the field mapping."
+  },
+  {
+    "id": "S10",
+    "summary": "A cached dashboard snapshot is stale even though the source rows and live report both show the current values.",
+    "required_facts": {
+      "report_snapshot_stale": true,
+      "source_rows_current": true,
+      "live_report_current": true
+    },
+    "resolution": "Refresh the cached report snapshot and verify it agrees with the live report."
+  }
+]

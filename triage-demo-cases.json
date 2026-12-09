@@ -1,0 +1,71 @@
+[
+  {
+    "case": "scheduled_export_recurrence",
+    "ticket": {
+      "subject": "Scheduled export has GMT timestamps",
+      "message": "Automatic CSV reports still use UTC after yesterday's workspace time zone change. An on-demand export uses the new local time.",
+      "facts": {
+        "scheduled_csv_wrong_timezone": true,
+        "manual_csv_correct_timezone": true,
+        "workspace_timezone_recently_changed": true
+      }
+    },
+    "expected_decision": "reuse_fix",
+    "expected_candidate": "S01"
+  },
+  {
+    "case": "wrong_timezone_in_both_exports",
+    "ticket": {
+      "subject": "Scheduled and manual CSV timestamps are wrong",
+      "message": "Both CSV exports are an hour off. The workspace time zone didn't change and the raw source shows the same offset.",
+      "facts": {
+        "scheduled_csv_wrong_timezone": true,
+        "manual_csv_correct_timezone": false,
+        "workspace_timezone_recently_changed": false
+      }
+    },
+    "expected_decision": "escalate",
+    "expected_candidate": "S01"
+  },
+  {
+    "case": "manual_export_unchecked",
+    "ticket": {
+      "subject": "Scheduled CSV still uses UTC after time zone migration",
+      "message": "The workspace moved to a new time zone and scheduled reports are wrong. Nobody has tried a manual export yet.",
+      "facts": {
+        "scheduled_csv_wrong_timezone": true,
+        "workspace_timezone_recently_changed": true
+      }
+    },
+    "expected_decision": "escalate",
+    "expected_candidate": "S01"
+  },
+  {
+    "case": "slack_owner_missing",
+    "ticket": {
+      "subject": "Slack alerts reach the channel without an assignee mention",
+      "message": "The right channel received every ticket alert, but the assignee wasn't mentioned. The matching routing rule's owner is blank.",
+      "facts": {
+        "slack_alert_delivered": true,
+        "slack_assignee_mentioned": false,
+        "routing_rule_owner_empty": true
+      }
+    },
+    "expected_decision": "reuse_fix",
+    "expected_candidate": "S02"
+  },
+  {
+    "case": "slack_delivery_missing",
+    "ticket": {
+      "subject": "Slack alerts never reach the destination channel",
+      "message": "Ticket alerts stopped being delivered after reconnecting Slack. The routing rule already has an owner.",
+      "facts": {
+        "slack_alert_delivered": false,
+        "slack_assignee_mentioned": false,
+        "routing_rule_owner_empty": false
+      }
+    },
+    "expected_decision": "escalate",
+    "expected_candidate": "S02"
+  }
+]

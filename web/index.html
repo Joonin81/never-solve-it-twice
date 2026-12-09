@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Review support tickets using a shared Meko memory.">
+  <title>Never Solve It Twice</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"></span> Support Memory</span>
+      <span class="connection" id="connection" role="status" data-state="loading">Checking Meko</span>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <h1>Never Solve It Twice</h1>
+        <p>Review a support ticket against approved fixes stored in Meko.</p>
+      </div>
+      <div class="controls">
+        <button type="button" id="seed-button">Load approved fixes</button>
+        <p id="seed-status" role="status"></p>
+      </div>
+    </div>
+    <div class="workspace">
+      <section class="panel ticket-panel" aria-labelledby="ticket-heading">
+        <div class="section-head">
+          <h2 id="ticket-heading">Customer ticket</h2>
+          <span class="section-meta">Synthetic examples</span>
+        </div>
+        <form id="ticket-form">
+          <label for="preset">Example</label>
+          <select id="preset" disabled>
+            <option value="">Write a custom ticket</option>
+          </select>
+          <label for="subject">Subject</label>
+          <input id="subject" name="subject" type="text" maxlength="180" required>
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="4" maxlength="2000" required></textarea>
+          <div class="submit-row">
+            <button type="submit" id="triage-button">Review ticket <span aria-hidden="true">↗</span></button>
+            <span id="ticket-status" class="form-hint" role="status">Uses the subject and message</span>
+          </div>
+        </form>
+      </section>
+      <section class="panel result-panel" aria-labelledby="result-heading">
+        <div class="section-head">
+          <h2 id="result-heading">Triage result</h2>
+          <span class="section-meta" id="source-id" hidden></span>
+        </div>
+        <div class="result-summary" data-state="empty" id="result-summary" aria-live="polite">
+          <span class="result-icon" id="result-icon" aria-hidden="true">·</span>
+          <div>
+            <h3 id="decision-title">Ready for a ticket</h3>
+            <p id="decision-detail">Review an example to see the decision and the evidence behind it.</p>
+          </div>
+        </div>
+        <section class="evidence" aria-labelledby="evidence-heading">
+          <h3 id="evidence-heading">Evidence from the message</h3>
+          <ul class="evidence-list" id="evidence-list">
+            <li class="empty-state">Extracted facts will appear here.</li>
+          </ul>
+        </section>
+        <section class="review-notes" id="review-notes" aria-labelledby="review-notes-heading" hidden>
+          <h3 id="review-notes-heading">What needs checking</h3>
+          <ul id="issue-list"></ul>
+        </section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

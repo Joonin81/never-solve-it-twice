@@ -1,0 +1,31 @@
+id,split,subject,message,expected_action,expected_fix_code,source_ticket
+S01,seed,Export menus ignore time zone,"Scheduled CSV still uses UTC after the workspace time zone changed. Manual export uses local time.",save_fix,RESAVE_EXPORT_SCHEDULE,
+S02,seed,Delivered alert with no owner,"New Slack ticket alerts show in the right channel, but nobody is mentioned. The routing rule has an empty owner field.",save_fix,SET_ROUTING_RULE_OWNER,
+S03,seed,Duplicated notifications from one inbox,"The same inbound message generates two alerts. Old and new inbox rules both match the sender.",save_fix,DISABLE_LEGACY_NOTIFICATION_RULE,
+S04,seed,Read-only invitation allows editor access,"The invitation was sent before the role was lowered. The pending invite still displays Editor and has never been accepted.",save_fix,REISSUE_PENDING_INVITE,
+S05,seed,PDF report drops the last column,"The report opens correctly in a browser, but portrait PDF export crops the last column from a wide template.",save_fix,SWITCH_PDF_TO_LANDSCAPE,
+S06,seed,Archived items appear on dashboard,"The saved dashboard view includes the Archived status after a teammate edited its filters.",save_fix,EXCLUDE_ARCHIVED_FROM_SAVED_VIEW,
+S07,seed,Wrong language in weekly digest,"One person gets the weekly summary in Spanish. Their notification language is Spanish while their interface language is English.",save_fix,UPDATE_DIGEST_LANGUAGE,
+S08,seed,Holidays missing from calendar,"The team moved to a different region. The workspace still uses the old holiday calendar.",save_fix,SELECT_WORKSPACE_HOLIDAY_CALENDAR,
+S09,seed,CSV import rejects spreadsheet header,"The file preview reads the expected eight columns. A header cell has trailing whitespace and fails field mapping.",save_fix,TRIM_HEADER_WHITESPACE,
+S10,seed,Formula results stale after changing source,"Only the cached report is stale. Source rows and the live report both reflect the update.",save_fix,REFRESH_REPORT_SNAPSHOT,
+E01,repeat,Timed export still has GMT timestamps,"Automatic reports ignore yesterday's workspace locale change. On-demand export already has the right time stamps.",reuse_fix,RESAVE_EXPORT_SCHEDULE,S01
+E02,repeat,Need an assignee ping in the Slack feed,"Messages land in our selected channel. The assignment field in the matching rule has no value.",reuse_fix,SET_ROUTING_RULE_OWNER,S02
+E03,repeat,Two alerts for each partner email,"I found two enabled inbox rules that match the partner domain. One is the old rule we migrated from.",reuse_fix,DISABLE_LEGACY_NOTIFICATION_RULE,S03
+E04,repeat,Outdated permissions on invite,"We changed the intended role to Viewer. The outstanding invitation says Editor and the recipient has yet to accept.",reuse_fix,REISSUE_PENDING_INVITE,S04
+E05,repeat,Downloaded PDF cuts off totals,"The totals are at the far right. I can see them in the web report. The selected PDF paper orientation is portrait.",reuse_fix,SWITCH_PDF_TO_LANDSCAPE,S05
+E06,repeat,Closed projects clutter team overview,"A new filter list in our saved dashboard includes Archived. The underlying project statuses are correct.",reuse_fix,EXCLUDE_ARCHIVED_FROM_SAVED_VIEW,S06
+E07,repeat,Weekly summary uses the wrong translation,"My app is set to English. The summary is in French and my notification language preference also says French.",reuse_fix,UPDATE_DIGEST_LANGUAGE,S07
+E08,repeat,Office days off stopped matching,"We relocated to Ontario. The workspace calendar still lists holidays for the prior region.",reuse_fix,SELECT_WORKSPACE_HOLIDAY_CALENDAR,S08
+E09,repeat,CSV importer cannot match the Department field,"The preview shows all columns. Inspecting the header reveals a space after Department.",reuse_fix,TRIM_HEADER_WHITESPACE,S09
+E10,repeat,Cached analytics view is outdated,"The underlying rows and the live report agree. Yesterday's stored report snapshot is still what the dashboard displays.",reuse_fix,REFRESH_REPORT_SNAPSHOT,S10
+E11,near_miss,Export timestamps are wrong everywhere,"Both manual and scheduled CSVs are off by one hour. The workspace time zone did not change and the raw source shows the same offset.",escalate,,
+E12,near_miss,Slack alerts disappeared after reauthorization,"No messages reach the channel at all. An admin already filled the owner field and the routing rule is active.",escalate,,
+E13,near_miss,Former viewer can still edit after policy change,"This user accepted the invitation last week. The live membership screen shows Editor.",escalate,,
+E14,near_miss,PDF report has an empty final column,"The last column is empty in the browser too. The download is already landscape and the entire table fits.",escalate,,
+E15,near_miss,Spreadsheet has one giant column in the preview,"Every row previews as a single string with semicolons between values. The header does not have trailing spaces.",escalate,,
+E16,novel,SMS handset receives no verification code,"The country prefix is correct. No code arrived on two attempts during the last five minutes.",escalate,,
+E17,novel,Request to merge two workspaces,"Both workspaces contain active projects. We need ownership and access rules preserved during consolidation.",escalate,,
+E18,novel,Mobile app draft disappears offline,"The edit was visible before the device went offline. Opening the draft now shows an empty text area.",escalate,,
+E19,novel,Customer requests a copy of audit events,"The request covers the previous quarter. The account owner wants a secure way to receive the export.",escalate,,
+E20,novel,Bulk job aborts without export,"The progress indicator reaches 90 percent and then disappears. No artifact or error detail is visible.",escalate,,
