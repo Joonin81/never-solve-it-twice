@@ -13,6 +13,7 @@ const sourceId = byId("source-id");
 const evidenceList = byId("evidence-list");
 const issueList = byId("issue-list");
 let examples = [];
+let staticSnapshot = null;
 
 const labels = {
   scheduled_csv_wrong_timezone: "Scheduled export uses the wrong time zone",
@@ -162,6 +163,18 @@ byId("ticket-form").addEventListener("submit", async (event) => {
   subject.readOnly = message.readOnly = true;
   ticketStatus.textContent = "Reviewing ticket…";
   try {
+    if (staticSnapshot) {
+      const sub = subject.value.trim();
+      const msg = message.value.trim();
+      const match = examples.find((item) => item.subject === sub && item.message === msg);
+      if (!match) {
+        throw new Error("Static demo replays the 5 Meko Cloud presets. Run demo_server.py locally for custom tickets.");
+      }
+      showResult(staticSnapshot.results[match.id]);
+      connectionStatus("connected", "Meko Cloud snapshot");
+      ticketStatus.textContent = "Meko Cloud verified result";
+      return;
+    }
     const result = await api("/api/review", { subject: subject.value.trim(), message: message.value.trim() });
     showResult(result);
     connectionStatus("connected", "Meko connected");
@@ -192,8 +205,25 @@ async function start() {
     await api("/api/status");
     connectionStatus("connected", "Meko connected");
   } catch (error) {
-    connectionStatus("unavailable", "Meko unavailable");
-    seedStatus.textContent = error.message;
+    try {
+      const snapRes = await fetch("./cloud-snapshot.json");
+      if (!snapRes.ok) throw error;
+      staticSnapshot = await snapRes.json();
+      examples = staticSnapshot.presets || [];
+      preset.replaceChildren(new Option("Write a custom ticket", ""));
+      for (const example of examples) preset.add(new Option(example.label, example.id));
+      if (examples.length) {
+        preset.value = examples[0].id;
+        changePreset();
+        preset.disabled = false;
+      }
+      seedButton.disabled = true;
+      seedStatus.textContent = "Pre-seeded in Meko Cloud (demo-support)";
+      connectionStatus("connected", "Meko Cloud snapshot");
+    } catch {
+      connectionStatus("unavailable", "Meko unavailable");
+      seedStatus.textContent = error.message;
+    }
   }
 }
 

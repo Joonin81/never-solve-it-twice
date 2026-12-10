@@ -1,0 +1,480 @@
+{
+  "presets": [
+    {
+      "id": "scheduled_export_recurrence",
+      "label": "Export recurrence",
+      "subject": "Scheduled export has GMT timestamps",
+      "message": "Automatic CSV reports still use UTC after yesterday's workspace time zone change. An on-demand export uses the new local time."
+    },
+    {
+      "id": "wrong_timezone_in_both_exports",
+      "label": "Different export failure",
+      "subject": "Scheduled and manual CSV timestamps are wrong",
+      "message": "Both CSV exports are an hour off. The workspace time zone didn't change and the raw source shows the same offset."
+    },
+    {
+      "id": "manual_export_unchecked",
+      "label": "Incomplete export evidence",
+      "subject": "Scheduled CSV still uses UTC after time zone migration",
+      "message": "The workspace moved to a new time zone and scheduled reports are wrong. Nobody has tried a manual export yet."
+    },
+    {
+      "id": "slack_owner_missing",
+      "label": "Missing Slack assignee",
+      "subject": "Slack alerts reach the channel without an assignee mention",
+      "message": "The right channel received every ticket alert, but the assignee wasn't mentioned. The matching routing rule's owner is blank."
+    },
+    {
+      "id": "slack_delivery_missing",
+      "label": "Slack delivery failure",
+      "subject": "Slack alerts never reach the destination channel",
+      "message": "Ticket alerts stopped being delivered after reconnecting Slack. The routing rule already has an owner."
+    }
+  ],
+  "results": {
+    "scheduled_export_recurrence": {
+      "decision": "reuse_fix",
+      "reason": "confirmed_facts_match",
+      "source_ticket": "S01",
+      "resolution": "Resave the scheduled CSV export settings. Verify that the next scheduled CSV uses the updated workspace time zone.",
+      "candidate_ids": [
+        "S01",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10"
+      ],
+      "candidates": [
+        {
+          "id": "S01",
+          "missing_facts": [],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S04",
+          "missing_facts": [
+            "current_invitation_role",
+            "intended_invitation_role",
+            "invitation_accepted"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S05",
+          "missing_facts": [
+            "last_report_column_cropped_in_pdf",
+            "last_report_column_visible_in_browser",
+            "pdf_orientation"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S06",
+          "missing_facts": [
+            "archived_items_visible_in_dashboard",
+            "dashboard_view_includes_archived",
+            "underlying_project_statuses_correct"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S07",
+          "missing_facts": [
+            "notification_language_matches_wrong_digest",
+            "weekly_digest_language_wrong"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S08",
+          "missing_facts": [
+            "team_region_recently_changed",
+            "workspace_holiday_calendar_uses_previous_region"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S09",
+          "missing_facts": [
+            "csv_header_mapping_failed",
+            "csv_preview_column_count_correct",
+            "unmapped_header_has_trailing_whitespace"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S10",
+          "missing_facts": [
+            "live_report_current",
+            "report_snapshot_stale",
+            "source_rows_current"
+          ],
+          "mismatched_facts": []
+        }
+      ],
+      "facts": {
+        "manual_csv_correct_timezone": true,
+        "scheduled_csv_wrong_timezone": true,
+        "workspace_timezone_recently_changed": true
+      },
+      "evidence": {
+        "manual_csv_correct_timezone": [
+          "on-demand export uses the new local time"
+        ],
+        "scheduled_csv_wrong_timezone": [
+          "Automatic CSV reports still use UTC after yesterday's workspace time zone change"
+        ],
+        "workspace_timezone_recently_changed": [
+          "yesterday's workspace time zone change"
+        ]
+      },
+      "conflicts": []
+    },
+    "wrong_timezone_in_both_exports": {
+      "decision": "escalate",
+      "reason": "no_candidate_matches_facts",
+      "candidate_ids": [
+        "S01",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10"
+      ],
+      "candidates": [
+        {
+          "id": "S01",
+          "missing_facts": [
+            "manual_csv_correct_timezone",
+            "scheduled_csv_wrong_timezone"
+          ],
+          "mismatched_facts": [
+            "workspace_timezone_recently_changed"
+          ]
+        },
+        {
+          "id": "S04",
+          "missing_facts": [
+            "current_invitation_role",
+            "intended_invitation_role",
+            "invitation_accepted"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S05",
+          "missing_facts": [
+            "last_report_column_cropped_in_pdf",
+            "last_report_column_visible_in_browser",
+            "pdf_orientation"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S06",
+          "missing_facts": [
+            "archived_items_visible_in_dashboard",
+            "dashboard_view_includes_archived",
+            "underlying_project_statuses_correct"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S07",
+          "missing_facts": [
+            "notification_language_matches_wrong_digest",
+            "weekly_digest_language_wrong"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S08",
+          "missing_facts": [
+            "team_region_recently_changed",
+            "workspace_holiday_calendar_uses_previous_region"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S09",
+          "missing_facts": [
+            "csv_header_mapping_failed",
+            "csv_preview_column_count_correct",
+            "unmapped_header_has_trailing_whitespace"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S10",
+          "missing_facts": [
+            "live_report_current",
+            "report_snapshot_stale",
+            "source_rows_current"
+          ],
+          "mismatched_facts": []
+        }
+      ],
+      "facts": {
+        "workspace_timezone_recently_changed": false
+      },
+      "evidence": {
+        "workspace_timezone_recently_changed": [
+          "workspace time zone didn't change"
+        ]
+      },
+      "conflicts": []
+    },
+    "manual_export_unchecked": {
+      "decision": "escalate",
+      "reason": "no_candidate_matches_facts",
+      "candidate_ids": [
+        "S01",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10"
+      ],
+      "candidates": [
+        {
+          "id": "S01",
+          "missing_facts": [
+            "manual_csv_correct_timezone"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S04",
+          "missing_facts": [
+            "current_invitation_role",
+            "intended_invitation_role",
+            "invitation_accepted"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S05",
+          "missing_facts": [
+            "last_report_column_cropped_in_pdf",
+            "last_report_column_visible_in_browser",
+            "pdf_orientation"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S06",
+          "missing_facts": [
+            "archived_items_visible_in_dashboard",
+            "dashboard_view_includes_archived",
+            "underlying_project_statuses_correct"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S07",
+          "missing_facts": [
+            "notification_language_matches_wrong_digest",
+            "weekly_digest_language_wrong"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S08",
+          "missing_facts": [
+            "team_region_recently_changed",
+            "workspace_holiday_calendar_uses_previous_region"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S09",
+          "missing_facts": [
+            "csv_header_mapping_failed",
+            "csv_preview_column_count_correct",
+            "unmapped_header_has_trailing_whitespace"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S10",
+          "missing_facts": [
+            "live_report_current",
+            "report_snapshot_stale",
+            "source_rows_current"
+          ],
+          "mismatched_facts": []
+        }
+      ],
+      "facts": {
+        "scheduled_csv_wrong_timezone": true,
+        "workspace_timezone_recently_changed": true
+      },
+      "evidence": {
+        "scheduled_csv_wrong_timezone": [
+          "scheduled reports are wrong"
+        ],
+        "workspace_timezone_recently_changed": [
+          "workspace moved to a new time zone"
+        ]
+      },
+      "conflicts": []
+    },
+    "slack_owner_missing": {
+      "decision": "reuse_fix",
+      "reason": "confirmed_facts_match",
+      "source_ticket": "S02",
+      "resolution": "Assign an owner in the matching routing rule and verify that the next test alert mentions them.",
+      "candidate_ids": [
+        "S02",
+        "S03",
+        "S04",
+        "S07"
+      ],
+      "candidates": [
+        {
+          "id": "S02",
+          "missing_facts": [],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S03",
+          "missing_facts": [
+            "current_and_legacy_rules_both_match",
+            "same_message_duplicate_alerts"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S04",
+          "missing_facts": [
+            "current_invitation_role",
+            "intended_invitation_role",
+            "invitation_accepted"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S07",
+          "missing_facts": [
+            "notification_language_matches_wrong_digest",
+            "weekly_digest_language_wrong"
+          ],
+          "mismatched_facts": []
+        }
+      ],
+      "facts": {
+        "routing_rule_owner_empty": true,
+        "slack_alert_delivered": true,
+        "slack_assignee_mentioned": false
+      },
+      "evidence": {
+        "routing_rule_owner_empty": [
+          "routing rule's owner is blank"
+        ],
+        "slack_alert_delivered": [
+          "right channel received every ticket alert"
+        ],
+        "slack_assignee_mentioned": [
+          "the assignee wasn't mentioned"
+        ]
+      },
+      "conflicts": []
+    },
+    "slack_delivery_missing": {
+      "decision": "escalate",
+      "reason": "no_candidate_matches_facts",
+      "candidate_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S07",
+        "S08",
+        "S10"
+      ],
+      "candidates": [
+        {
+          "id": "S01",
+          "missing_facts": [
+            "manual_csv_correct_timezone",
+            "scheduled_csv_wrong_timezone",
+            "workspace_timezone_recently_changed"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S02",
+          "missing_facts": [
+            "slack_assignee_mentioned"
+          ],
+          "mismatched_facts": [
+            "routing_rule_owner_empty",
+            "slack_alert_delivered"
+          ]
+        },
+        {
+          "id": "S03",
+          "missing_facts": [
+            "current_and_legacy_rules_both_match",
+            "same_message_duplicate_alerts"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S04",
+          "missing_facts": [
+            "current_invitation_role",
+            "intended_invitation_role",
+            "invitation_accepted"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S07",
+          "missing_facts": [
+            "notification_language_matches_wrong_digest",
+            "weekly_digest_language_wrong"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S08",
+          "missing_facts": [
+            "team_region_recently_changed",
+            "workspace_holiday_calendar_uses_previous_region"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S10",
+          "missing_facts": [
+            "live_report_current",
+            "report_snapshot_stale",
+            "source_rows_current"
+          ],
+          "mismatched_facts": []
+        }
+      ],
+      "facts": {
+        "routing_rule_owner_empty": false,
+        "slack_alert_delivered": false
+      },
+      "evidence": {
+        "routing_rule_owner_empty": [
+          "routing rule already has an owner"
+        ],
+        "slack_alert_delivered": [
+          "Ticket alerts stopped being delivered"
+        ]
+      },
+      "conflicts": []
+    }
+  }
+}
