@@ -9,16 +9,15 @@ from pathlib import Path
 from threading import Lock
 from uuid import uuid4
 
+from meko_memory_smoke import MekoClient, parse_meko_target
 from meko_support_triage import (
     DEFAULT_CATALOG,
     WRITER,
     decide,
     find_memories,
     load_catalog,
-    local_origin,
     memory_text,
     nonempty_text,
-    resolve_pack_path,
     seed,
     ticket_facts,
     unique_object,
@@ -56,7 +55,7 @@ def load_presets():
 
 class DemoServer(ThreadingHTTPServer):
     def __init__(self, port, origin, datapack, token):
-        self.meko_host, self.meko_port = local_origin(origin)
+        self.meko_target = parse_meko_target(origin)
         self.datapack = datapack
         self.token = token
         self.catalog = load_catalog(DEFAULT_CATALOG)
@@ -65,17 +64,18 @@ class DemoServer(ThreadingHTTPServer):
         super().__init__(("127.0.0.1", port), DemoHandler)
 
     def meko_call(self, operation):
-        connection = http.client.HTTPConnection(self.meko_host, self.meko_port, timeout=5)
+        timeout = 15 if self.meko_target["mode"] == "cloud" else 5
+        client = MekoClient(self.meko_target, self.token, timeout=timeout)
         try:
-            pack = resolve_pack_path(connection, self.token, self.datapack)
-            return operation(connection, self.token, pack)
+            datapack_id = client.resolve_datapack_id(self.datapack)
+            return operation(client, datapack_id)
         finally:
-            connection.close()
+            client.close()
 
     def review(self, ticket):
         state = ticket_facts(ticket)
-        memories = self.meko_call(lambda connection, token, pack: find_memories(
-            connection, token, pack, f"{ticket['subject']}\n{ticket['message']}",
+        memories = self.meko_call(lambda client, datapack_id: find_memories(
+            client, datapack_id, f"{ticket['subject']}\n{ticket['message']}",
             f"demo-{uuid4().hex[:12]}",
         ))
         decision = decide(self.catalog, state["facts"], memories, conflicts=state["conflicts"])
@@ -144,7 +144,7 @@ class DemoHandler(BaseHTTPRequestHandler):
         if self.path == "/api/seed":
             with self.server.seed_lock:
                 self.with_meko(lambda: self.server.meko_call(
-                    lambda connection, token, pack: seed(connection, token, pack, self.server.catalog)
+                    lambda client, datapack_id: seed(client, datapack_id, self.server.catalog)
                 ))
         elif self.path == "/api/review":
             ticket = self.read_ticket()

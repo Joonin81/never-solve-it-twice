@@ -10,7 +10,7 @@ import re
 import sys
 from urllib.parse import quote, urlsplit
 
-from meko_memory_smoke import READER, WRITER, request, search_memories
+from meko_memory_smoke import MekoClient, READER, WRITER, parse_meko_target
 from support_fact_extractor import extract_facts
 
 
@@ -137,30 +137,10 @@ def decide(catalog, facts, memories, *, conflicts=()):
     return {"decision": "escalate", "reason": reason, **result}
 
 
-def resolve_pack_path(connection, token, datapack_name):
-    datapacks, _ = request(connection, token, "/api/v1/datapacks")
-    if isinstance(datapacks, dict):
-        datapacks = datapacks.get("datapacks")
-    if not isinstance(datapacks, list):
-        raise RuntimeError("Meko returned an unexpected datapack list")
-    matches = [
-        pack.get("datapack_id")
-        for pack in datapacks
-        if isinstance(pack, dict) and pack.get("datapack_name") == datapack_name
-    ]
-    if len(matches) != 1 or not nonempty_text(matches[0]):
-        raise RuntimeError("Could not resolve one datapack with the requested name")
-    return f"/api/v1/datapacks/{quote(matches[0], safe='')}"
-
-
-def find_memories(connection, token, pack_path, query, conversation_id):
-    memories, _ = search_memories(connection, token, pack_path, {
-        "query": query,
-        "limit": SEARCH_LIMIT,
-        "force_source": "memory",
-        "agent_id": READER,
-        "conversation_id": conversation_id,
-    })
+def find_memories(client, datapack_id, query, conversation_id):
+    memories, _ = client.search_memories(
+        datapack_id, query, READER, conversation_id, limit=SEARCH_LIMIT,
+    )
     memories = memories[:SEARCH_LIMIT]
     for memory in memories:
         memory["memory"].encode("utf-8")
@@ -169,20 +149,18 @@ def find_memories(connection, token, pack_path, query, conversation_id):
     return memories
 
 
-def seed(connection, token, pack_path, catalog):
+def seed(client, datapack_id, catalog):
     written = []
     already_found = []
     for ticket_id, entry in catalog.items():
         text = memory_text(entry)
-        memories = find_memories(connection, token, pack_path, text, "approved-catalog-check")
+        memories = find_memories(client, datapack_id, text, "approved-catalog-check")
         if any(memory.get("agent_id") == WRITER and memory["memory"] == text for memory in memories):
             already_found.append(ticket_id)
             continue
-        receipt, _ = request(connection, token, f"{pack_path}/memories", {
-            "text": text,
-            "agent_id": WRITER,
-            "conversation_id": f"approved-fix-{ticket_id}",
-        })
+        receipt, _ = client.add_memory(
+            datapack_id, text, WRITER, f"approved-fix-{ticket_id}",
+        )
         events = receipt.get("results") if isinstance(receipt, dict) else None
         if not isinstance(events, list) or not any(
             isinstance(event, dict) and event.get("event") == "ADD" and event.get("memory") == text
@@ -191,14 +169,6 @@ def seed(connection, token, pack_path, catalog):
             raise RuntimeError(f"Meko did not confirm adding {ticket_id}. Check the datapack for a conflicting record.")
         written.append(ticket_id)
     return {"written": written, "already_found": already_found}
-
-
-def local_origin(base_url):
-    url = urlsplit(base_url)
-    if (url.scheme != "http" or url.hostname not in {"localhost", "127.0.0.1", "::1"}
-        or url.username is not None or url.path not in {"", "/"} or url.query or url.fragment):
-        raise ValueError("--base-url must be a local HTTP origin")
-    return url.hostname, url.port
 
 
 def failure(command, reason):
@@ -239,10 +209,10 @@ def main(argv=None):
         if args.catalog == "-":
             raise ValueError("catalog must be a file")
         catalog = load_catalog(args.catalog)
-        hostname, port = local_origin(args.base_url)
+        target = parse_meko_target(args.base_url)
     except (OSError, ValueError, RecursionError) as error:
         failure(args.command, "invalid_configuration")
-        print(f"Invalid catalog or local Meko origin: {error}", file=sys.stderr)
+        print(f"Invalid catalog or Meko origin: {error}", file=sys.stderr)
         return 2
 
     token = os.environ.get("MEKO_API_TOKEN")
@@ -251,14 +221,14 @@ def main(argv=None):
         print("Set MEKO_API_TOKEN in the environment", file=sys.stderr)
         return 2
 
-    connection = http.client.HTTPConnection(hostname, port, timeout=15)
+    client = MekoClient(target, token, timeout=15)
     try:
-        pack_path = resolve_pack_path(connection, token, args.datapack)
+        datapack_id = client.resolve_datapack_id(args.datapack)
         if args.command == "seed":
-            result = seed(connection, token, pack_path, catalog)
+            result = seed(client, datapack_id, catalog)
         else:
             memories = find_memories(
-                connection, token, pack_path, f"{ticket['subject']}\n{ticket['message']}",
+                client, datapack_id, f"{ticket['subject']}\n{ticket['message']}",
                 "approved-support-followup",
             )
             result = decide(catalog, fact_state["facts"], memories, conflicts=fact_state["conflicts"])
@@ -272,7 +242,7 @@ def main(argv=None):
         print("Meko returned a response with invalid Unicode or excessive nesting", file=sys.stderr)
         return 1
     finally:
-        connection.close()
+        client.close()
     print(json.dumps(result))
     return 0
 
