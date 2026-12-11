@@ -14,15 +14,16 @@ Report role: Main
   - 데모 영상(GitHub Release): https://github.com/Joonin81/never-solve-it-twice/releases/download/v1.0/Never-Solve-It-Twice-demo.mp4 (`HEAD` 200, 1,399,573 bytes)
   - 라이브 데모(GitHub Pages): https://joonin81.github.io/never-solve-it-twice/ (브라우저 동작 확인)
 - [submission/hackerearth-draft.md](../submission/hackerearth-draft.md)에 위 링크 3개와 Cloud 검증 결과를 반영함.
+- **HackerEarth 최종 제출 완료**: `Never Solve It Twice` (`Challenge 2: Never Solve It Twice`) 제출 및 `Published` 확인(Dec 10, 2026, 7:08 PM).
+- **Gauri 알림 메일 발송 완료**: Gmail `"Freelance AI project"` 스레드로 `gauri@hackerearth.com`에게 제출 완료 및 링크 안내 답장 발송(오후 7:12).
 
 ## 하고 있는 것
 
-없음. HackerEarth 최종 제출만 남음.
+없음.
 
 ## 남은 것
 
-1. HackerEarth(`https://www.hackerearth.com/lp/challenges/contextcon`)에 프로젝트 제출 ([hackerearth-draft.md](../submission/hackerearth-draft.md) + `submission/Never-Solve-It-Twice.pptx`).
-2. 제출 후 Gauri(`gauri@hackerearth.com`)에게 제출 완료 알림 메일 발송(보내기 전 사용자 허락 필요).
+1. HackerEarth 검증 및 $100 지급 확인(Gauri 회신 대기).
 
 ## 막힌 것
 
@@ -30,7 +31,7 @@ Report role: Main
 
 ## 보류한 것
 
-- HackerEarth 최종 제출 및 Gauri 알림 메일 발송(사용자 최종 허락 후 진행).
+없음.
 
 ## 여기서 이어서 하기
 
