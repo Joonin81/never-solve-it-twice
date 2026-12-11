@@ -2,11 +2,15 @@
 """Verify that two ContextCon support roles can share a Meko memory."""
 
 import argparse
+import base64
+import hashlib
 import http.client
 import json
 import os
+from pathlib import Path
 import sys
 import time
+import urllib.request
 import uuid
 from urllib.parse import quote, urlsplit
 
@@ -136,60 +140,228 @@ class MekoClient:
             raise RuntimeError("Could not resolve one datapack with the requested name")
         return ids[0]
 
-    def _cloud_conversation_id(self, datapack_id, agent_id, session_id):
+    def _cloud_conversation_id(self, datapack_id, agent_id, session_id, *, title=None, metadata=None):
         key = (datapack_id, agent_id, session_id)
         if key not in self._conv_cache:
-            conv, _ = mcp_call(self.token, "conversation_create", {
+            args = {
                 "datapack_id": datapack_id,
                 "agent_id": agent_id,
                 "session_id": session_id,
-            }, timeout=self.timeout)
+            }
+            if title:
+                args["title"] = title
+            if metadata:
+                args["metadata"] = json.dumps(metadata) if isinstance(metadata, dict) else metadata
+            conv, _ = mcp_call(self.token, "conversation_create", args, timeout=self.timeout)
             conv_id = conv.get("id")
             if not isinstance(conv_id, str) or not conv_id:
                 raise RuntimeError("Meko Cloud did not return a conversation id")
             self._conv_cache[key] = conv_id
         return self._conv_cache[key]
 
-    def add_memory(self, datapack_id, text, agent_id, conversation_id):
+    def create_conversation(self, datapack_id, agent_id, session_id, *, title=None, metadata=None):
+        """Create or retrieve a conversation container for a ticket thread."""
+        if self.mode == "local":
+            return session_id
+        return self._cloud_conversation_id(
+            datapack_id, agent_id, session_id, title=title, metadata=metadata,
+        )
+
+    def add_conversation_message(
+        self, datapack_id, conversation_id, input_text, output_text, agent_id,
+        *, reasoning=None, metadata=None,
+    ):
+        """Append a ticket input/output turn to a Meko conversation."""
+        if self.mode == "local":
+            return {"status": "local_noop", "conversation_id": conversation_id}, 0.0
+        conv_id = self._cloud_conversation_id(datapack_id, agent_id, conversation_id)
+        args = {
+            "datapack_id": datapack_id,
+            "conversation_id": conv_id,
+            "input": input_text,
+            "output": output_text,
+            "agent_id": agent_id,
+        }
+        if reasoning:
+            args["reasoning"] = reasoning
+        if metadata:
+            args["metadata"] = json.dumps(metadata) if isinstance(metadata, dict) else metadata
+        return mcp_call(self.token, "conversation_add_message", args, timeout=self.timeout)
+
+    def add_memory(self, datapack_id, text, agent_id, conversation_id, *, metadata=None):
         if self.mode == "local":
             pack_path = f"/api/v1/datapacks/{quote(datapack_id, safe='')}"
-            return request(self.connection, self.token, f"{pack_path}/memories", {
+            payload = {
                 "text": text,
                 "agent_id": agent_id,
                 "conversation_id": conversation_id,
-            })
+            }
+            if metadata is not None:
+                payload["metadata"] = metadata
+            return request(self.connection, self.token, f"{pack_path}/memories", payload)
         conv_id = self._cloud_conversation_id(datapack_id, agent_id, conversation_id)
-        return mcp_call(self.token, "memory_add", {
+        args = {
             "text": text,
             "agent_id": agent_id,
             "conversation_id": conv_id,
             "datapack_id": datapack_id,
+        }
+        if metadata is not None:
+            args["metadata"] = json.dumps(metadata) if isinstance(metadata, dict) else metadata
+        return mcp_call(self.token, "memory_add", args, timeout=self.timeout)
+
+    def promote_memories(self, datapack_id, memory_ids, agent_id, conversation_id):
+        """Promote human-approved memories into Meko Learnings / shared knowledge base."""
+        if not memory_ids:
+            return {"promoted": []}, 0.0
+        if self.mode == "local":
+            return request(self.connection, self.token, "/api/v1/promote-memories", {
+                "datapack_id": datapack_id,
+                "memory_ids": list(memory_ids),
+                "agent_id": agent_id,
+            })
+        conv_id = self._cloud_conversation_id(datapack_id, agent_id, conversation_id)
+        return mcp_call(self.token, "memory_promote", {
+            "datapack_id": datapack_id,
+            "memory_ids": list(memory_ids),
+            "agent_id": agent_id,
+            "conversation_id": conv_id,
         }, timeout=self.timeout)
 
-    def search_memories(self, datapack_id, query, agent_id, conversation_id, limit=10):
+    def get_promoted_memories(self, datapack_id, conversation_id, *, agent_id=READER, page_size=100):
+        """Return memories that have been promoted to Learnings."""
+        if self.mode == "local":
+            path = f"/api/v1/promoted-memories?datapack_id={quote(datapack_id, safe='')}&page_size={page_size}"
+            data, latency_ms = request(self.connection, self.token, path)
+            items = data.get("promoted_memories") if isinstance(data, dict) else []
+            return (items if isinstance(items, list) else []), latency_ms
+        conv_id = self._cloud_conversation_id(datapack_id, agent_id, conversation_id)
+        data, latency_ms = mcp_call(self.token, "memory_get_all", {
+            "datapack_id": datapack_id,
+            "conversation_id": conv_id,
+            "agent_id": agent_id,
+            "promoted": True,
+            "page_size": page_size,
+        }, timeout=self.timeout)
+        items = data.get("promoted_memories") if isinstance(data, dict) else None
+        if not isinstance(items, list):
+            raise RuntimeError("Meko Cloud returned an unexpected promoted memories response")
+        return items, latency_ms
+
+    def upload_knowledge_document(self, datapack_id, file_path, agent_id, conversation_id, *, poll_seconds=30):
+        """Upload a product doc or FAQ file to the datapack Knowledge Base and wait for indexing."""
+        raw = Path(file_path).read_bytes()
+        filename = Path(file_path).name
+        if self.mode == "local":
+            return {"status": "local_skipped", "filename": filename}, 0.0
+        conv_id = self._cloud_conversation_id(datapack_id, agent_id, conversation_id)
+        upload_info, latency_ms = mcp_call(self.token, "knowledgebase_upload_document", {
+            "filename": filename,
+            "size": len(raw),
+            "content_hash": hashlib.sha256(raw).hexdigest(),
+            "content_head_base64": base64.b64encode(raw[:3072]).decode("ascii"),
+            "conversation_id": conv_id,
+            "datapack_id": datapack_id,
+            "agent_id": agent_id,
+        }, timeout=self.timeout)
+        if not upload_info.get("already_uploaded"):
+            boundary = "----MekoFormBoundary" + uuid.uuid4().hex
+            parts = []
+            for key, value in upload_info.get("fields", {}).items():
+                parts.append(
+                    f"--{boundary}\r\nContent-Disposition: form-data; name=\"{key}\"\r\n\r\n{value}\r\n".encode("utf-8")
+                )
+            parts.append(
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{filename}\"\r\n"
+                f"Content-Type: text/markdown\r\n\r\n".encode("utf-8")
+            )
+            parts.append(raw)
+            parts.append(f"\r\n--{boundary}--\r\n".encode("utf-8"))
+            req = urllib.request.Request(upload_info["url"], data=b"".join(parts), method="POST")
+            req.add_header("Content-Type", f"multipart/form-data; boundary={boundary}")
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                if not 200 <= resp.status < 300:
+                    raise RuntimeError(f"KB S3 upload failed with HTTP {resp.status}")
+        doc_key = upload_info.get("key")
+        deadline = time.monotonic() + poll_seconds
+        status = {"state": "already_uploaded" if upload_info.get("already_uploaded") else "uploaded"}
+        while doc_key and time.monotonic() < deadline:
+            status, _ = mcp_call(self.token, "knowledgebase_document_status", {
+                "document_key": doc_key,
+                "conversation_id": conv_id,
+                "datapack_id": datapack_id,
+                "agent_id": agent_id,
+            }, timeout=self.timeout)
+            if status.get("state") in ("indexed", "completed", "ready", "failed", "error"):
+                break
+            time.sleep(2)
+        return {"filename": filename, "key": doc_key, **status}, latency_ms
+
+    def context_search(self, datapack_id, query, agent_id, conversation_id, limit=10):
+        """Search across knowledge_base, memory, and conversation using context_search."""
         if self.mode == "local":
             pack_path = f"/api/v1/datapacks/{quote(datapack_id, safe='')}"
-            return search_memories(self.connection, self.token, pack_path, {
+            data, latency_ms = request(self.connection, self.token, f"{pack_path}/search", {
                 "query": query,
                 "limit": limit,
-                "force_source": "memory",
                 "agent_id": agent_id,
                 "conversation_id": conversation_id,
             })
+            results = data.get("results") if isinstance(data, dict) else None
+            if not isinstance(results, dict):
+                raise RuntimeError("Meko returned an unexpected context_search response")
+            return {
+                "knowledge_base": results.get("knowledge_base") or [],
+                "memory": results.get("memory") or [],
+                "conversation": results.get("conversation") or [],
+                "token_savings": data.get("token_savings"),
+                "match_quality": data.get("match_quality"),
+                "agent_hint": data.get("agent_hint"),
+            }, latency_ms
         conv_id = self._cloud_conversation_id(datapack_id, agent_id, conversation_id)
-        data, latency_ms = mcp_call(self.token, "memory_search", {
+        data, latency_ms = mcp_call(self.token, "context_search", {
             "query": query,
             "limit": limit,
             "agent_id": agent_id,
             "conversation_id": conv_id,
             "datapack_id": datapack_id,
         }, timeout=self.timeout)
-        memories = data.get("results") if isinstance(data, dict) else None
-        if not isinstance(memories, list):
-            raise RuntimeError("Meko Cloud returned an unexpected memory search response")
+        results = data.get("results") if isinstance(data, dict) else None
+        if not isinstance(results, dict):
+            raise RuntimeError("Meko Cloud returned an unexpected context_search response")
+        return {
+            "knowledge_base": results.get("knowledge_base") or [],
+            "memory": results.get("memory") or [],
+            "conversation": results.get("conversation") or [],
+            "token_savings": data.get("token_savings"),
+            "match_quality": data.get("match_quality"),
+            "agent_hint": data.get("agent_hint"),
+        }, latency_ms
+
+    def search_memories(self, datapack_id, query, agent_id, conversation_id, limit=10):
+        """Compatibility wrapper that uses context_search and returns memory results."""
+        ctx, latency_ms = self.context_search(
+            datapack_id, query, agent_id, conversation_id, limit=limit,
+        )
+        memories = ctx["memory"]
         if any(not isinstance(m, dict) or not isinstance(m.get("memory"), str) for m in memories):
-            raise RuntimeError("Meko Cloud returned a memory result without text")
+            raise RuntimeError("Meko returned a memory result without text")
         return memories, latency_ms
+
+    def get_message_trace(self, datapack_id, conversation_id, message_id):
+        """Fetch the Meko trace for a conversation message if available."""
+        if self.mode == "local" or not conversation_id or not message_id:
+            return None
+        path = (
+            f"/api/v1/datapacks/{quote(datapack_id, safe='')}"
+            f"/conversations/{quote(conversation_id, safe='')}"
+            f"/messages/{quote(message_id, safe='')}/trace"
+        )
+        try:
+            data, _ = request(self.connection, self.token, path)
+            return data
+        except RuntimeError:
+            return None
 
 
 def search_memories(connection, token, pack_path, query):

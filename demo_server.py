@@ -1,7 +1,6 @@
 """Serve the local ContextCon prototype and proxy its Meko operations."""
 
 import argparse
-import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -9,17 +8,17 @@ from pathlib import Path
 from threading import Lock
 from uuid import uuid4
 
-from meko_memory_smoke import MekoClient, parse_meko_target
+from meko_memory_smoke import MekoClient, READER, WRITER, parse_meko_target
 from meko_support_triage import (
     DEFAULT_CATALOG,
-    WRITER,
-    decide,
-    find_memories,
+    DEFAULT_KB_DOC,
+    fact_object,
     load_catalog,
-    memory_text,
     nonempty_text,
+    save_fix,
     seed,
     ticket_facts,
+    triage_ticket,
     unique_object,
 )
 
@@ -64,7 +63,7 @@ class DemoServer(ThreadingHTTPServer):
         super().__init__(("127.0.0.1", port), DemoHandler)
 
     def meko_call(self, operation):
-        timeout = 15 if self.meko_target["mode"] == "cloud" else 5
+        timeout = 20 if self.meko_target["mode"] == "cloud" else 5
         client = MekoClient(self.meko_target, self.token, timeout=timeout)
         try:
             datapack_id = client.resolve_datapack_id(self.datapack)
@@ -73,21 +72,54 @@ class DemoServer(ThreadingHTTPServer):
             client.close()
 
     def review(self, ticket):
-        state = ticket_facts(ticket)
-        memories = self.meko_call(lambda client, datapack_id: find_memories(
-            client, datapack_id, f"{ticket['subject']}\n{ticket['message']}",
-            f"demo-{uuid4().hex[:12]}",
-        ))
-        decision = decide(self.catalog, state["facts"], memories, conflicts=state["conflicts"])
-        approved_texts = {
-            memory_text(self.catalog[ticket_id]): ticket_id
-            for ticket_id in decision["candidate_ids"]
+        def _op(client, datapack_id):
+            result = triage_ticket(client, datapack_id, ticket, agent_id=READER)
+            trace = result.get("trace", {})
+            meko_trace = client.get_message_trace(
+                datapack_id, trace.get("conversation_id"), trace.get("message_id"),
+            )
+            if meko_trace:
+                trace["meko_trace"] = meko_trace
+            return result
+
+        return self.meko_call(_op)
+
+    def resolve(self, payload):
+        extracted = ticket_facts({"subject": payload["subject"], "message": payload["message"]})
+        required_facts = payload.get("required_facts") or extracted["facts"]
+        if not required_facts:
+            required_facts = {"ticket_resolved": True}
+        fix = {
+            "fix_id": payload.get("fix_id") or f"FIX-{uuid4().hex[:6].upper()}",
+            "symptoms": payload["subject"].strip(),
+            "cause": payload["cause"].strip(),
+            "resolution": payload["resolution"].strip(),
+            "required_facts": required_facts,
+            "saved_by_agent": WRITER,
+            "approver": payload.get("approver", "pending-human-approval").strip(),
         }
-        ranked_ids = list(dict.fromkeys(
-            approved_texts[record["memory"]] for record in memories
-            if record.get("agent_id") == WRITER and record["memory"] in approved_texts
+        return self.meko_call(lambda client, datapack_id: save_fix(
+            client, datapack_id, fix, agent_id=WRITER, promote=False,
         ))
-        return {**decision, **state, "ranked_candidate_ids": ranked_ids}
+
+    def approve(self, payload):
+        memory_ids = payload["memory_ids"]
+        approver = payload["approver"].strip()
+
+        def _op(client, datapack_id):
+            res, latency_ms = client.promote_memories(
+                datapack_id, memory_ids, WRITER, f"approve-{uuid4().hex[:8]}",
+            )
+            return {
+                "promoted": True,
+                "memory_ids": memory_ids,
+                "approver": approver,
+                "agent_a": WRITER,
+                "latency_ms": round(latency_ms, 1),
+                "result": res,
+            }
+
+        return self.meko_call(_op)
 
 
 class DemoHandler(BaseHTTPRequestHandler):
@@ -102,8 +134,10 @@ class DemoHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy",
-                         "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+        )
         self.end_headers()
         self.wfile.write(data)
 
@@ -132,6 +166,8 @@ class DemoHandler(BaseHTTPRequestHandler):
                 "presets": self.server.presets,
                 "datapack": self.server.datapack,
                 "catalog_count": len(self.server.catalog),
+                "agent_a": WRITER,
+                "agent_b": READER,
             })
         elif self.path == "/api/status":
             self.with_meko(lambda: self.server.meko_call(lambda *_: {"connected": True}))
@@ -144,21 +180,34 @@ class DemoHandler(BaseHTTPRequestHandler):
         if self.path == "/api/seed":
             with self.server.seed_lock:
                 self.with_meko(lambda: self.server.meko_call(
-                    lambda client, datapack_id: seed(client, datapack_id, self.server.catalog)
+                    lambda client, datapack_id: seed(
+                        client, datapack_id, self.server.catalog, kb_doc=DEFAULT_KB_DOC, promote=True,
+                    )
                 ))
         elif self.path == "/api/review":
             ticket = self.read_ticket()
             if ticket is not None:
                 self.with_meko(lambda: self.server.review(ticket))
+        elif self.path == "/api/resolve":
+            payload = self.read_resolve_payload()
+            if payload is not None:
+                self.with_meko(lambda: self.server.resolve(payload))
+        elif self.path == "/api/approve":
+            payload = self.read_approve_payload()
+            if payload is not None:
+                self.with_meko(lambda: self.server.approve(payload))
         else:
             self.send_json(404, {"error": "Page not found."})
 
+    def _read_json_body(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        if not 0 < length <= 32_768 or self.headers.get_content_type() != "application/json":
+            raise ValueError
+        return json.loads(self.rfile.read(length), object_pairs_hook=unique_object)
+
     def read_ticket(self):
         try:
-            length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= 32_768 or self.headers.get_content_type() != "application/json":
-                raise ValueError
-            ticket = json.loads(self.rfile.read(length), object_pairs_hook=unique_object)
+            ticket = self._read_json_body()
             if not isinstance(ticket, dict) or set(ticket) != {"subject", "message"}:
                 raise ValueError
             if not nonempty_text(ticket["subject"]) or len(ticket["subject"]) > 180:
@@ -171,6 +220,36 @@ class DemoHandler(BaseHTTPRequestHandler):
             self.send_json(400, {"error": "Enter a subject of up to 180 characters and a message of up to 2,000 characters."})
             return None
         return ticket
+
+    def read_resolve_payload(self):
+        try:
+            body = self._read_json_body()
+            if not isinstance(body, dict):
+                raise ValueError
+            for key in ("subject", "message", "cause", "resolution"):
+                if not nonempty_text(body.get(key)):
+                    raise ValueError
+            if "required_facts" in body and not fact_object(body["required_facts"]):
+                raise ValueError
+        except (ValueError, RecursionError):
+            self.send_json(400, {"error": "Subject, message, cause, and fix steps are required."})
+            return None
+        return body
+
+    def read_approve_payload(self):
+        try:
+            body = self._read_json_body()
+            if not isinstance(body, dict):
+                raise ValueError
+            ids = body.get("memory_ids")
+            if not isinstance(ids, list) or not ids or not all(nonempty_text(i) for i in ids):
+                raise ValueError
+            if not nonempty_text(body.get("approver")):
+                raise ValueError
+        except (ValueError, RecursionError):
+            self.send_json(400, {"error": "Valid memory_ids and approver name are required."})
+            return None
+        return body
 
     def with_meko(self, operation):
         if not self.server.token:

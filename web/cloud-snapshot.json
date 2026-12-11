@@ -1,4 +1,7 @@
 {
+  "datapack": "demo-support",
+  "agent_a": "contextcon-support-triage",
+  "agent_b": "contextcon-support-followup",
   "presets": [
     {
       "id": "scheduled_export_recurrence",
@@ -29,6 +32,12 @@
       "label": "Slack delivery failure",
       "subject": "Slack alerts never reach the destination channel",
       "message": "Ticket alerts stopped being delivered after reconnecting Slack. The routing rule already has an owner."
+    },
+    {
+      "id": "webhook_rate_limit_faq",
+      "label": "New ticket (KB Docs)",
+      "subject": "Webhook paused after 429 rate limit errors",
+      "message": "Our webhook endpoint returned HTTP 429 for a few minutes and now seems paused. How many retries happen before it pauses?"
     }
   ],
   "results": {
@@ -36,7 +45,12 @@
       "decision": "reuse_fix",
       "reason": "confirmed_facts_match",
       "source_ticket": "S01",
+      "learning_id": "211bf9f9-bbf2-4dc7-b946-b8e81938c470",
       "resolution": "Resave the scheduled CSV export settings. Verify that the next scheduled CSV uses the updated workspace time zone.",
+      "cause": "Scheduled CSV still uses UTC after the workspace time zone changed. The manually exported CSV already uses the new local time.",
+      "symptoms": "Scheduled CSV still uses UTC after the workspace time zone changed. The manually exported CSV already uses the new local time.",
+      "saved_by_agent": "contextcon-support-triage",
+      "approver": "joon38623@gmail.com",
       "candidate_ids": [
         "S01",
         "S04",
@@ -47,14 +61,21 @@
         "S09",
         "S10"
       ],
+      "pending_candidate_ids": [],
       "candidates": [
         {
           "id": "S01",
+          "memory_id": "211bf9f9-bbf2-4dc7-b946-b8e81938c470",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [],
           "mismatched_facts": []
         },
         {
           "id": "S04",
+          "memory_id": "165ba432-e5e2-4507-a4c7-6892fde501a9",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "current_invitation_role",
             "intended_invitation_role",
@@ -64,6 +85,9 @@
         },
         {
           "id": "S05",
+          "memory_id": "830cc9b6-fd96-4beb-b5d4-65307f7c2e24",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "last_report_column_cropped_in_pdf",
             "last_report_column_visible_in_browser",
@@ -73,6 +97,9 @@
         },
         {
           "id": "S06",
+          "memory_id": "c924c713-9d32-48e9-b3b8-5071870e004d",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "archived_items_visible_in_dashboard",
             "dashboard_view_includes_archived",
@@ -82,6 +109,9 @@
         },
         {
           "id": "S07",
+          "memory_id": "fc82579e-c518-43e2-b701-1b530d7eb094",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "notification_language_matches_wrong_digest",
             "weekly_digest_language_wrong"
@@ -90,6 +120,9 @@
         },
         {
           "id": "S08",
+          "memory_id": "71500630-4224-4c99-bf23-9fb9f99a745a",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "team_region_recently_changed",
             "workspace_holiday_calendar_uses_previous_region"
@@ -98,6 +131,9 @@
         },
         {
           "id": "S09",
+          "memory_id": "1884591d-a472-436b-9fb7-9638276d1f94",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "csv_header_mapping_failed",
             "csv_preview_column_count_correct",
@@ -107,12 +143,23 @@
         },
         {
           "id": "S10",
+          "memory_id": "408cd450-a7f0-4331-9a9b-2313770b3d64",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "live_report_current",
             "report_snapshot_stale",
             "source_rows_current"
           ],
           "mismatched_facts": []
+        }
+      ],
+      "doc_passages": [
+        {
+          "id": "42e6f6fd-0028-5c33-8cad-ba0f3eb93274",
+          "document_id": "3211116c-4c01-4d84-ad2c-a037a21fd755",
+          "excerpt": "Section: ContextCon Support Product Documentation & FAQs > 1. CSV Exports & Workspace Time Zones > Why do scheduled CSV exports use UTC after I changed my workspace time zone?\n\nScheduled CSV exports cache the workspace time zone at the moment the schedule is created or last saved. Manual (on-demand) CSV exports read the current workspace time zone dynamically.\n\nResolution: Open Exports > Scheduled Exports, edit the affected schedule, and click Save (without needing to change other fields) to ref",
+          "score": 0.9894390225730829
         }
       ],
       "facts": {
@@ -131,7 +178,40 @@
           "yesterday's workspace time zone change"
         ]
       },
-      "conflicts": []
+      "conflicts": [],
+      "trace": {
+        "conversation_id": "2f28b6483f4b452c93f549fffecc5da7",
+        "message_id": "2289c20723711e50b3ba975865d02174",
+        "agent_b": "contextcon-support-followup",
+        "agent_a": "contextcon-support-triage",
+        "approver": "joon38623@gmail.com",
+        "reused_fix_id": "S01",
+        "learning_id": "211bf9f9-bbf2-4dc7-b946-b8e81938c470",
+        "search_ms": 1747.5,
+        "search_counts": {
+          "knowledge_base": 1,
+          "memory": 10,
+          "conversation": 2,
+          "learnings": 10
+        },
+        "token_savings": {
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 2000,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 13000
+        },
+        "match_quality": "high"
+      }
     },
     "wrong_timezone_in_both_exports": {
       "decision": "escalate",
@@ -146,9 +226,13 @@
         "S09",
         "S10"
       ],
+      "pending_candidate_ids": [],
       "candidates": [
         {
           "id": "S01",
+          "memory_id": "211bf9f9-bbf2-4dc7-b946-b8e81938c470",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "manual_csv_correct_timezone",
             "scheduled_csv_wrong_timezone"
@@ -159,6 +243,9 @@
         },
         {
           "id": "S04",
+          "memory_id": "165ba432-e5e2-4507-a4c7-6892fde501a9",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "current_invitation_role",
             "intended_invitation_role",
@@ -168,6 +255,9 @@
         },
         {
           "id": "S05",
+          "memory_id": "830cc9b6-fd96-4beb-b5d4-65307f7c2e24",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "last_report_column_cropped_in_pdf",
             "last_report_column_visible_in_browser",
@@ -177,6 +267,9 @@
         },
         {
           "id": "S06",
+          "memory_id": "c924c713-9d32-48e9-b3b8-5071870e004d",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "archived_items_visible_in_dashboard",
             "dashboard_view_includes_archived",
@@ -186,6 +279,9 @@
         },
         {
           "id": "S07",
+          "memory_id": "fc82579e-c518-43e2-b701-1b530d7eb094",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "notification_language_matches_wrong_digest",
             "weekly_digest_language_wrong"
@@ -194,6 +290,9 @@
         },
         {
           "id": "S08",
+          "memory_id": "71500630-4224-4c99-bf23-9fb9f99a745a",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "team_region_recently_changed",
             "workspace_holiday_calendar_uses_previous_region"
@@ -202,6 +301,9 @@
         },
         {
           "id": "S09",
+          "memory_id": "1884591d-a472-436b-9fb7-9638276d1f94",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "csv_header_mapping_failed",
             "csv_preview_column_count_correct",
@@ -211,12 +313,23 @@
         },
         {
           "id": "S10",
+          "memory_id": "408cd450-a7f0-4331-9a9b-2313770b3d64",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "live_report_current",
             "report_snapshot_stale",
             "source_rows_current"
           ],
           "mismatched_facts": []
+        }
+      ],
+      "doc_passages": [
+        {
+          "id": "42e6f6fd-0028-5c33-8cad-ba0f3eb93274",
+          "document_id": "3211116c-4c01-4d84-ad2c-a037a21fd755",
+          "excerpt": "Section: ContextCon Support Product Documentation & FAQs > 1. CSV Exports & Workspace Time Zones > Why do scheduled CSV exports use UTC after I changed my workspace time zone?\n\nScheduled CSV exports cache the workspace time zone at the moment the schedule is created or last saved. Manual (on-demand) CSV exports read the current workspace time zone dynamically.\n\nResolution: Open Exports > Scheduled Exports, edit the affected schedule, and click Save (without needing to change other fields) to ref",
+          "score": 0.9959308634003552
         }
       ],
       "facts": {
@@ -227,7 +340,40 @@
           "workspace time zone didn't change"
         ]
       },
-      "conflicts": []
+      "conflicts": [],
+      "trace": {
+        "conversation_id": "cd9147967375bcaaf733a560d10d5f72",
+        "message_id": "0dc605fb236593fc98cc7d83a3473aeb",
+        "agent_b": "contextcon-support-followup",
+        "agent_a": null,
+        "approver": null,
+        "reused_fix_id": null,
+        "learning_id": null,
+        "search_ms": 1418.2,
+        "search_counts": {
+          "knowledge_base": 1,
+          "memory": 10,
+          "conversation": 2,
+          "learnings": 10
+        },
+        "token_savings": {
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 2000,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 13000
+        },
+        "match_quality": "high"
+      }
     },
     "manual_export_unchecked": {
       "decision": "escalate",
@@ -242,9 +388,13 @@
         "S09",
         "S10"
       ],
+      "pending_candidate_ids": [],
       "candidates": [
         {
           "id": "S01",
+          "memory_id": "211bf9f9-bbf2-4dc7-b946-b8e81938c470",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "manual_csv_correct_timezone"
           ],
@@ -252,6 +402,9 @@
         },
         {
           "id": "S04",
+          "memory_id": "165ba432-e5e2-4507-a4c7-6892fde501a9",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "current_invitation_role",
             "intended_invitation_role",
@@ -261,6 +414,9 @@
         },
         {
           "id": "S05",
+          "memory_id": "830cc9b6-fd96-4beb-b5d4-65307f7c2e24",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "last_report_column_cropped_in_pdf",
             "last_report_column_visible_in_browser",
@@ -270,6 +426,9 @@
         },
         {
           "id": "S06",
+          "memory_id": "c924c713-9d32-48e9-b3b8-5071870e004d",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "archived_items_visible_in_dashboard",
             "dashboard_view_includes_archived",
@@ -279,6 +438,9 @@
         },
         {
           "id": "S07",
+          "memory_id": "fc82579e-c518-43e2-b701-1b530d7eb094",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "notification_language_matches_wrong_digest",
             "weekly_digest_language_wrong"
@@ -287,6 +449,9 @@
         },
         {
           "id": "S08",
+          "memory_id": "71500630-4224-4c99-bf23-9fb9f99a745a",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "team_region_recently_changed",
             "workspace_holiday_calendar_uses_previous_region"
@@ -295,6 +460,9 @@
         },
         {
           "id": "S09",
+          "memory_id": "1884591d-a472-436b-9fb7-9638276d1f94",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "csv_header_mapping_failed",
             "csv_preview_column_count_correct",
@@ -304,12 +472,23 @@
         },
         {
           "id": "S10",
+          "memory_id": "408cd450-a7f0-4331-9a9b-2313770b3d64",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "live_report_current",
             "report_snapshot_stale",
             "source_rows_current"
           ],
           "mismatched_facts": []
+        }
+      ],
+      "doc_passages": [
+        {
+          "id": "42e6f6fd-0028-5c33-8cad-ba0f3eb93274",
+          "document_id": "3211116c-4c01-4d84-ad2c-a037a21fd755",
+          "excerpt": "Section: ContextCon Support Product Documentation & FAQs > 1. CSV Exports & Workspace Time Zones > Why do scheduled CSV exports use UTC after I changed my workspace time zone?\n\nScheduled CSV exports cache the workspace time zone at the moment the schedule is created or last saved. Manual (on-demand) CSV exports read the current workspace time zone dynamically.\n\nResolution: Open Exports > Scheduled Exports, edit the affected schedule, and click Save (without needing to change other fields) to ref",
+          "score": 0.9977574702189961
         }
       ],
       "facts": {
@@ -324,27 +503,89 @@
           "workspace moved to a new time zone"
         ]
       },
-      "conflicts": []
+      "conflicts": [],
+      "trace": {
+        "conversation_id": "d1b2f9cf7f41a46ff17f5877a24e82aa",
+        "message_id": "07707e294fd1685737e77c594560f6b5",
+        "agent_b": "contextcon-support-followup",
+        "agent_a": null,
+        "approver": null,
+        "reused_fix_id": null,
+        "learning_id": null,
+        "search_ms": 1550.7,
+        "search_counts": {
+          "knowledge_base": 1,
+          "memory": 10,
+          "conversation": 2,
+          "learnings": 10
+        },
+        "token_savings": {
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 2000,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 13000
+        },
+        "match_quality": "high"
+      }
     },
     "slack_owner_missing": {
       "decision": "reuse_fix",
       "reason": "confirmed_facts_match",
       "source_ticket": "S02",
+      "learning_id": "d88a8dc6-db28-443a-8683-ee1de7e06c11",
       "resolution": "Assign an owner in the matching routing rule and verify that the next test alert mentions them.",
+      "cause": "Slack ticket alerts reach the correct channel, but nobody is mentioned because the matching routing rule has no owner.",
+      "symptoms": "Slack ticket alerts reach the correct channel, but nobody is mentioned because the matching routing rule has no owner.",
+      "saved_by_agent": "contextcon-support-triage",
+      "approver": "joon38623@gmail.com",
       "candidate_ids": [
+        "S01",
         "S02",
         "S03",
         "S04",
-        "S07"
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10"
       ],
+      "pending_candidate_ids": [],
       "candidates": [
         {
+          "id": "S01",
+          "memory_id": "211bf9f9-bbf2-4dc7-b946-b8e81938c470",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
+          "missing_facts": [
+            "manual_csv_correct_timezone",
+            "scheduled_csv_wrong_timezone",
+            "workspace_timezone_recently_changed"
+          ],
+          "mismatched_facts": []
+        },
+        {
           "id": "S02",
+          "memory_id": "d88a8dc6-db28-443a-8683-ee1de7e06c11",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [],
           "mismatched_facts": []
         },
         {
           "id": "S03",
+          "memory_id": "51c70aa1-6233-46fc-95b1-d88dee44ed58",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "current_and_legacy_rules_both_match",
             "same_message_duplicate_alerts"
@@ -353,6 +594,9 @@
         },
         {
           "id": "S04",
+          "memory_id": "165ba432-e5e2-4507-a4c7-6892fde501a9",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "current_invitation_role",
             "intended_invitation_role",
@@ -361,12 +605,70 @@
           "mismatched_facts": []
         },
         {
+          "id": "S06",
+          "memory_id": "c924c713-9d32-48e9-b3b8-5071870e004d",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
+          "missing_facts": [
+            "archived_items_visible_in_dashboard",
+            "dashboard_view_includes_archived",
+            "underlying_project_statuses_correct"
+          ],
+          "mismatched_facts": []
+        },
+        {
           "id": "S07",
+          "memory_id": "fc82579e-c518-43e2-b701-1b530d7eb094",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "notification_language_matches_wrong_digest",
             "weekly_digest_language_wrong"
           ],
           "mismatched_facts": []
+        },
+        {
+          "id": "S08",
+          "memory_id": "71500630-4224-4c99-bf23-9fb9f99a745a",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
+          "missing_facts": [
+            "team_region_recently_changed",
+            "workspace_holiday_calendar_uses_previous_region"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S09",
+          "memory_id": "1884591d-a472-436b-9fb7-9638276d1f94",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
+          "missing_facts": [
+            "csv_header_mapping_failed",
+            "csv_preview_column_count_correct",
+            "unmapped_header_has_trailing_whitespace"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S10",
+          "memory_id": "408cd450-a7f0-4331-9a9b-2313770b3d64",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
+          "missing_facts": [
+            "live_report_current",
+            "report_snapshot_stale",
+            "source_rows_current"
+          ],
+          "mismatched_facts": []
+        }
+      ],
+      "doc_passages": [
+        {
+          "id": "6998f09c-08a6-571b-931f-008b9661833e",
+          "document_id": "3211116c-4c01-4d84-ad2c-a037a21fd755",
+          "excerpt": "Section: ContextCon Support Product Documentation & FAQs > 2. Slack Alerts & Ticket Routing Rules > Why are Slack alerts reaching the channel without mentioning an assignee?\n\nTicket routing rules can specify a destination Slack channel independently of an assignee/owner. When a routing rule has no owner assigned, the alert still posts to the configured channel, but no @user mention is included.\n\nResolution: Open Settings > Routing Rules, locate the matching rule, assign an owner, and save. Send ",
+          "score": 0.9996079557814863
         }
       ],
       "facts": {
@@ -385,7 +687,40 @@
           "the assignee wasn't mentioned"
         ]
       },
-      "conflicts": []
+      "conflicts": [],
+      "trace": {
+        "conversation_id": "fb61d5fe89b31960051c75a517ab2b28",
+        "message_id": "aeb32ec8de34140b0669c5686a6d739e",
+        "agent_b": "contextcon-support-followup",
+        "agent_a": "contextcon-support-triage",
+        "approver": "joon38623@gmail.com",
+        "reused_fix_id": "S02",
+        "learning_id": "d88a8dc6-db28-443a-8683-ee1de7e06c11",
+        "search_ms": 1579.6,
+        "search_counts": {
+          "knowledge_base": 1,
+          "memory": 10,
+          "conversation": 2,
+          "learnings": 10
+        },
+        "token_savings": {
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 2000,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 13000
+        },
+        "match_quality": "high"
+      }
     },
     "slack_delivery_missing": {
       "decision": "escalate",
@@ -395,13 +730,18 @@
         "S02",
         "S03",
         "S04",
+        "S06",
         "S07",
         "S08",
         "S10"
       ],
+      "pending_candidate_ids": [],
       "candidates": [
         {
           "id": "S01",
+          "memory_id": "211bf9f9-bbf2-4dc7-b946-b8e81938c470",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "manual_csv_correct_timezone",
             "scheduled_csv_wrong_timezone",
@@ -411,6 +751,9 @@
         },
         {
           "id": "S02",
+          "memory_id": "d88a8dc6-db28-443a-8683-ee1de7e06c11",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "slack_assignee_mentioned"
           ],
@@ -421,6 +764,9 @@
         },
         {
           "id": "S03",
+          "memory_id": "51c70aa1-6233-46fc-95b1-d88dee44ed58",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "current_and_legacy_rules_both_match",
             "same_message_duplicate_alerts"
@@ -429,6 +775,9 @@
         },
         {
           "id": "S04",
+          "memory_id": "165ba432-e5e2-4507-a4c7-6892fde501a9",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "current_invitation_role",
             "intended_invitation_role",
@@ -437,7 +786,22 @@
           "mismatched_facts": []
         },
         {
+          "id": "S06",
+          "memory_id": "c924c713-9d32-48e9-b3b8-5071870e004d",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
+          "missing_facts": [
+            "archived_items_visible_in_dashboard",
+            "dashboard_view_includes_archived",
+            "underlying_project_statuses_correct"
+          ],
+          "mismatched_facts": []
+        },
+        {
           "id": "S07",
+          "memory_id": "fc82579e-c518-43e2-b701-1b530d7eb094",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "notification_language_matches_wrong_digest",
             "weekly_digest_language_wrong"
@@ -446,6 +810,9 @@
         },
         {
           "id": "S08",
+          "memory_id": "71500630-4224-4c99-bf23-9fb9f99a745a",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "team_region_recently_changed",
             "workspace_holiday_calendar_uses_previous_region"
@@ -454,12 +821,23 @@
         },
         {
           "id": "S10",
+          "memory_id": "408cd450-a7f0-4331-9a9b-2313770b3d64",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
           "missing_facts": [
             "live_report_current",
             "report_snapshot_stale",
             "source_rows_current"
           ],
           "mismatched_facts": []
+        }
+      ],
+      "doc_passages": [
+        {
+          "id": "6998f09c-08a6-571b-931f-008b9661833e",
+          "document_id": "3211116c-4c01-4d84-ad2c-a037a21fd755",
+          "excerpt": "Section: ContextCon Support Product Documentation & FAQs > 2. Slack Alerts & Ticket Routing Rules > Why are Slack alerts reaching the channel without mentioning an assignee?\n\nTicket routing rules can specify a destination Slack channel independently of an assignee/owner. When a routing rule has no owner assigned, the alert still posts to the configured channel, but no @user mention is included.\n\nResolution: Open Settings > Routing Rules, locate the matching rule, assign an owner, and save. Send ",
+          "score": 0.9979092171080698
         }
       ],
       "facts": {
@@ -474,7 +852,196 @@
           "Ticket alerts stopped being delivered"
         ]
       },
-      "conflicts": []
+      "conflicts": [],
+      "trace": {
+        "conversation_id": "6e99cee80c301f6a1a8cf90b5ca09245",
+        "message_id": "131f1c8c2d9751cb89b3763832e9ee05",
+        "agent_b": "contextcon-support-followup",
+        "agent_a": null,
+        "approver": null,
+        "reused_fix_id": null,
+        "learning_id": null,
+        "search_ms": 1313.6,
+        "search_counts": {
+          "knowledge_base": 1,
+          "memory": 10,
+          "conversation": 2,
+          "learnings": 10
+        },
+        "token_savings": {
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 2000,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 13000
+        },
+        "match_quality": "high"
+      }
+    },
+    "webhook_rate_limit_faq": {
+      "decision": "solve_from_docs",
+      "reason": "matched_knowledge_base",
+      "resolution": "Section: ContextCon Support Product Documentation & FAQs > 7. API Rate Limits & Webhook Retries > What happens when a webhook endpoint returns HTTP 429 or 5xx? Webhooks retry with exponential backoff up to 5 attempts over 30 minutes. If the endpoint remains unreachable, the webhook is paused and an alert banner appears",
+      "candidate_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S06",
+        "S08",
+        "S09",
+        "S10"
+      ],
+      "pending_candidate_ids": [],
+      "candidates": [
+        {
+          "id": "S01",
+          "memory_id": "211bf9f9-bbf2-4dc7-b946-b8e81938c470",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
+          "missing_facts": [
+            "manual_csv_correct_timezone",
+            "scheduled_csv_wrong_timezone",
+            "workspace_timezone_recently_changed"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S02",
+          "memory_id": "d88a8dc6-db28-443a-8683-ee1de7e06c11",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
+          "missing_facts": [
+            "routing_rule_owner_empty",
+            "slack_alert_delivered",
+            "slack_assignee_mentioned"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S03",
+          "memory_id": "51c70aa1-6233-46fc-95b1-d88dee44ed58",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
+          "missing_facts": [
+            "current_and_legacy_rules_both_match",
+            "same_message_duplicate_alerts"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S04",
+          "memory_id": "165ba432-e5e2-4507-a4c7-6892fde501a9",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
+          "missing_facts": [
+            "current_invitation_role",
+            "intended_invitation_role",
+            "invitation_accepted"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S06",
+          "memory_id": "c924c713-9d32-48e9-b3b8-5071870e004d",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
+          "missing_facts": [
+            "archived_items_visible_in_dashboard",
+            "dashboard_view_includes_archived",
+            "underlying_project_statuses_correct"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S08",
+          "memory_id": "71500630-4224-4c99-bf23-9fb9f99a745a",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
+          "missing_facts": [
+            "team_region_recently_changed",
+            "workspace_holiday_calendar_uses_previous_region"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S09",
+          "memory_id": "1884591d-a472-436b-9fb7-9638276d1f94",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
+          "missing_facts": [
+            "csv_header_mapping_failed",
+            "csv_preview_column_count_correct",
+            "unmapped_header_has_trailing_whitespace"
+          ],
+          "mismatched_facts": []
+        },
+        {
+          "id": "S10",
+          "memory_id": "408cd450-a7f0-4331-9a9b-2313770b3d64",
+          "saved_by_agent": "contextcon-support-triage",
+          "approver": "joon38623@gmail.com",
+          "missing_facts": [
+            "live_report_current",
+            "report_snapshot_stale",
+            "source_rows_current"
+          ],
+          "mismatched_facts": []
+        }
+      ],
+      "doc_passages": [
+        {
+          "id": "8156c5eb-8247-51b5-bb58-edd50348dff4",
+          "document_id": "3211116c-4c01-4d84-ad2c-a037a21fd755",
+          "excerpt": "Section: ContextCon Support Product Documentation & FAQs > 7. API Rate Limits & Webhook Retries > What happens when a webhook endpoint returns HTTP 429 or 5xx?\n\nWebhooks retry with exponential backoff up to 5 attempts over 30 minutes. If the endpoint remains unreachable, the webhook is paused and an alert banner appears in Settings > Webhooks.",
+          "score": 0.9973478248027641
+        }
+      ],
+      "facts": {},
+      "evidence": {},
+      "conflicts": [],
+      "trace": {
+        "conversation_id": "7282903aad760dd88a315e4458603cca",
+        "message_id": "14db82be99ce9bd14f18fcb21b78365e",
+        "agent_b": "contextcon-support-followup",
+        "agent_a": null,
+        "approver": null,
+        "reused_fix_id": null,
+        "learning_id": null,
+        "search_ms": 1333.9,
+        "search_counts": {
+          "knowledge_base": 1,
+          "memory": 10,
+          "conversation": 2,
+          "learnings": 10
+        },
+        "token_savings": {
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 2000,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 13000
+        },
+        "match_quality": "high"
+      }
     }
   }
 }

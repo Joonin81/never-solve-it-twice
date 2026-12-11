@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Review support tickets using a shared Meko memory.">
+  <meta name="description" content="Review support tickets using Meko context_search, Knowledge Base, Learnings, and Traces.">
   <title>Never Solve It Twice</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./app.js" defer></script>
@@ -19,10 +19,10 @@
     <div class="intro">
       <div>
         <h1>Never Solve It Twice</h1>
-        <p>Review a support ticket against approved fixes stored in Meko.</p>
+        <p>Agent B searches Knowledge Base, Conversations, and Learnings with <code>context_search</code>; Agent A saves &amp; promotes approved fixes.</p>
       </div>
       <div class="controls">
-        <button type="button" id="seed-button">Load approved fixes</button>
+        <button type="button" id="seed-button">Load KB &amp; Learnings</button>
         <p id="seed-status" role="status"></p>
       </div>
     </div>
@@ -30,7 +30,7 @@
       <section class="panel ticket-panel" aria-labelledby="ticket-heading">
         <div class="section-head">
           <h2 id="ticket-heading">Customer ticket</h2>
-          <span class="section-meta">Synthetic examples</span>
+          <span class="section-meta">Agent B · contextcon-support-followup</span>
         </div>
         <form id="ticket-form">
           <label for="preset">Example</label>
@@ -43,9 +43,26 @@
           <textarea id="message" name="message" rows="4" maxlength="2000" required></textarea>
           <div class="submit-row">
             <button type="submit" id="triage-button">Review ticket <span aria-hidden="true">↗</span></button>
-            <span id="ticket-status" class="form-hint" role="status">Uses the subject and message</span>
+            <span id="ticket-status" class="form-hint" role="status">Uses context_search + Learnings</span>
           </div>
         </form>
+        <section class="resolve-box" id="resolve-box" aria-labelledby="resolve-heading">
+          <div class="section-head">
+            <h2 id="resolve-heading">Resolve &amp; Promote to Learnings</h2>
+            <span class="section-meta">Agent A · contextcon-support-triage</span>
+          </div>
+          <label for="resolve-cause">Root cause</label>
+          <input id="resolve-cause" type="text" placeholder="e.g. Scheduled export cached UTC timezone">
+          <label for="resolve-steps">Fix steps</label>
+          <textarea id="resolve-steps" rows="2" placeholder="Step-by-step resolution saved in full to Meko"></textarea>
+          <label for="resolve-approver">Human approver</label>
+          <input id="resolve-approver" type="text" value="support-lead@contextcon.dev">
+          <div class="submit-row">
+            <button type="button" id="save-fix-button">Save fix (Agent A)</button>
+            <button type="button" id="approve-fix-button" disabled>Approve → Learning</button>
+          </div>
+          <p id="resolve-status" class="form-hint" role="status"></p>
+        </section>
       </section>
       <section class="panel result-panel" aria-labelledby="result-heading">
         <div class="section-head">
@@ -56,9 +73,14 @@
           <span class="result-icon" id="result-icon" aria-hidden="true">·</span>
           <div>
             <h3 id="decision-title">Ready for a ticket</h3>
-            <p id="decision-detail">Review an example to see the decision and the evidence behind it.</p>
+            <p id="decision-detail">Review an example to see the decision, evidence, and Meko Trace.</p>
           </div>
         </div>
+        <section class="trace-panel" id="trace-panel" aria-labelledby="trace-heading" hidden>
+          <h3 id="trace-heading">Meko Trace (Agent A → Agent B)</h3>
+          <div class="trace-badges" id="trace-badges"></div>
+          <ul class="trace-list" id="trace-list"></ul>
+        </section>
         <section class="evidence" aria-labelledby="evidence-heading">
           <h3 id="evidence-heading">Evidence from the message</h3>
           <ul class="evidence-list" id="evidence-list">
